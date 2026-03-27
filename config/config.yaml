@@ -1,0 +1,101 @@
+# Configuration for CardiaNet
+
+# Dataset
+dataset:
+  name: "ptb-xl"
+  path: "data/raw/PTB-XL"
+  preprocessed_path: "data/preprocessed"
+  sampling_rate: 500        # Hz (use 500Hz version)
+  duration: 10              # seconds
+  num_leads: 12
+  lead_names: ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
+
+# Preprocessing
+preprocessing:
+  denoising:
+    method: "bandpass"       # bandpass filter
+    lowcut: 0.5              # Hz
+    highcut: 45.0            # Hz
+    order: 4
+    powerline_freq: 50       # Hz (notch filter)
+  normalization:
+    method: "zscore"         # z-score normalization per lead
+  segmentation:
+    window_size: 5000        # samples (10s * 500Hz)
+    overlap: 0               # no overlap for full signal
+
+# Model Architecture
+model:
+  feature_dim: 256           # dimension of each feature vector
+
+  # CNN-Transformer (Spatiotemporal)
+  cnn_transformer:
+    cnn_channels: [32, 64, 128]
+    kernel_sizes: [7, 5, 3]
+    transformer_heads: 8
+    transformer_layers: 4
+    dropout: 0.1
+
+  # GNN (Spatial / Inter-lead)
+  gnn:
+    hidden_channels: 128
+    num_layers: 3
+    dropout: 0.1
+
+  # Clinical Feature Embedding
+  clinical_embedding:
+    num_clinical_features: 6  # age, sex, heart_rate, rr_interval, pr_interval, qrs_duration
+    hidden_dims: [64, 128]
+    dropout: 0.2
+
+  # CWT-CNN (Time-Frequency)
+  cwt_cnn:
+    num_scales: 64
+    cnn_channels: [32, 64, 128]
+    kernel_sizes: [3, 3, 3]
+    dropout: 0.1
+
+  # Attention-Based Fusion
+  fusion:
+    num_heads: 8
+    dropout: 0.1
+
+  # Evidential Classification Head
+  classifier:
+    num_classes: 5            # NORM, MI, STTC, CD, HYP
+    hidden_dim: 512
+    dropout: 0.3
+
+# Training
+training:
+  batch_size: 64
+  num_epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler:
+    type: "cosine"
+    T_max: 100
+    eta_min: 0.00001
+  early_stopping:
+    patience: 15
+  seed: 42
+  kl_weight: 0.1
+
+# Paths
+paths:
+  checkpoints: "checkpoints"
+  logs: "logs"
+  results: "results"
+    min_delta: 0.001
+  kl_weight: 0.1             # KL divergence weight for evidential loss
+  seed: 42
+
+# Evaluation
+evaluation:
+  metrics: ["accuracy", "f1_macro", "f1_weighted", "auroc", "auprc"]
+
+# Paths
+paths:
+  checkpoints: "checkpoints"
+  logs: "logs"
+  results: "results"

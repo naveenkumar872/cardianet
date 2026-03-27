@@ -1,0 +1,27 @@
+# Virtual environment
+venv/
+
+# Data (large files)
+data/raw/
+data/preprocessed/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Training artifacts
+checkpoints/
+logs/
+results/
+
+# OS
+.DS_Store
+Thumbs.db
